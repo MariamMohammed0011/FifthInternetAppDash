@@ -1,0 +1,26 @@
+export const complaints = [
+  {
+    id: 1,
+    complaintType: "تحرش",
+    location: "دمشق – المزة",
+    description: "تم الإبلاغ عن حالة تحرش في الشارع",
+    image1: "../../../../../public/imagesForComplaints/c1.png",
+    image2: "../../../../../public/imagesForComplaints/c1.png",
+    image3: "../../../../../public/imagesForComplaints/c1.png",
+    pdfFile: "../../../../../public/pdfForComplaints/1.pdf",
+    userId: 2,
+    createdAt: "2025-11-29",
+  },
+  {
+    id: 2,
+    complaintType: "عنف منزلي",
+    location: "ريف دمشق – جرمانا",
+    description: "العنف من أحد أفراد الأسرة",
+    image1: "a.jpg",
+    image2: "b.jpg",
+    image3: "c.jpg",
+    pdfFile: "report.pdf",
+    userId: 5,
+    createdAt: "2025-10-22",
+  },
+];
