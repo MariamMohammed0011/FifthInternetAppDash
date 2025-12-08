@@ -12,45 +12,41 @@ import {
   Divider,
 } from "@mui/material";
 import AddBusinessIcon from "@mui/icons-material/AddBusiness";
-import axios from "axios";
+
+import { useAxios } from "../../hooks/useAxios";
+import { addGovernmentEntity } from "../../services/GovernmentService";
 
 export default function AddGovernment({ open, onClose, onAdded }) {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+const axios = useAxios();
+const handleSave = async () => {
+  if (!name.trim()) {
+    setError("الرجاء إدخال اسم الجهة");
+    return;
+  }
 
-  const handleSave = async () => {
-    if (!name.trim()) {
-      setError("الرجاء إدخال اسم الجهة");
-      return;
-    }
+  setError("");
+  setLoading(true);
 
-    setError("");
-    setLoading(true);
+  try {
+    const formData = new FormData();
+    formData.append("AgencyName", name);
 
-    try {
-      const formData = new FormData();
-      formData.append("AgencyName", name);
+    await addGovernmentEntity(axios, formData);
 
-      const token = localStorage.getItem("token");
+    onAdded();
+    onClose();
+    setName("");
+  } catch (err) {
+    setError("حدث خطأ أثناء الإضافة...");
+    console.log(err.response?.data || err.message);
+  } finally {
+    setLoading(false);
+  }
+};
 
-      await axios.post("https://localhost:44352/api/GovernmentAgency/add", formData, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
-      });
-
-      onAdded();
-      onClose();
-      setName("");
-    } catch (err) {
-      setError("حدث خطأ أثناء الإضافة...");
-      console.log(err.response?.data || err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <Dialog
@@ -66,7 +62,7 @@ export default function AddGovernment({ open, onClose, onAdded }) {
         },
       }}
     >
-      {/* العنوان */}
+     
       <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1 }}>
         <AddBusinessIcon sx={{ fontSize: 30, color: "primary.main" }} />
         <Typography variant="h6" fontWeight="bold">
@@ -78,7 +74,6 @@ export default function AddGovernment({ open, onClose, onAdded }) {
 
       <DialogContent sx={{ py: 3 }}>
 
-        {/* Message Box */}
         <Box
           sx={{
             mb: 3,

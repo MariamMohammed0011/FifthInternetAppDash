@@ -10,7 +10,7 @@ export default function TopBar({ open, toggle, setMode }) {
     <AppBarStyled position="fixed" open={open}>
       <Toolbar>
 
-        {/* زر فتح السايدبار */}
+      
         {!open && (
           <IconButton color="inherit" onClick={toggle} edge="start" sx={{ mr: 2 }}>
             <MenuIcon />

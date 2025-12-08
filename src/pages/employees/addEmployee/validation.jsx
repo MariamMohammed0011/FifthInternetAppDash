@@ -1,4 +1,4 @@
-// validation.js
+
 export const validateEmployee = (formData) => {
   const errors = {};
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

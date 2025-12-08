@@ -22,19 +22,21 @@ import AddGovernment from "./AddGovernment";
 
 import { useQuery } from "@tanstack/react-query";
 import { fetchGovernmentEntities } from "../../services/GovernmentService.jsx";
+import { useAxios } from "../../hooks/useAxios";
 
 export default function DepartmentList() {
   const navigate = useNavigate();
   const [openAdd, setOpenAdd] = useState(false);
 
-  const {
-    data: governmentEntities = [],
-    isLoading: loadingEntities,
-    refetch: fetchEntities,
-  } = useQuery({
-    queryKey: ["governmentEntities"],
-    queryFn: fetchGovernmentEntities,
-  });
+const axios = useAxios();
+const {
+  data: governmentEntities = [],
+  isLoading: loadingEntities,
+  refetch: fetchEntities,
+} = useQuery({
+  queryKey: ["governmentEntities"],
+  queryFn: () => fetchGovernmentEntities(axios),
+});
 
   return (
     <Box sx={{ width: "95%", mx: "auto", mt: 2 }}>

@@ -49,7 +49,7 @@ export default function Team() {
             sx={{
               mx: "auto",
               my:"10px",
-            // border:'2px solid red',
+           
               px: 1,
               py: 0.5,
               display: "flex",

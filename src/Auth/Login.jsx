@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLogin } from "../hooks/useLogin";
 
-
 const LuLayoutDashboard = React.lazy(() =>
   import("react-icons/lu").then((mod) => ({ default: mod.LuLayoutDashboard }))
 );
@@ -15,20 +14,26 @@ const LuLoader = React.lazy(() =>
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const { login } = useAuth();
   const navigate = useNavigate();
   const { errors, validateForm } = useFormValidation();
   const { loginRequest, loading, error: apiError } = useLogin();
-
+ 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateForm({ email, password })) return;
 
     try {
       const data = await loginRequest(email, password);
+
       login(data.token, data.user.role);
-      if (data.user.role === "Admin" || data.user.role === "GovernmentEmployee") navigate("/");
+
+      if (
+        data.user.role === "Admin" ||
+        data.user.role === "GovernmentEmployee"
+      ) {
+        navigate("/");
+      }
     } catch (err) {
       console.log("Login failed:", err);
     }
@@ -47,7 +52,9 @@ function Login() {
             <p className="text-sm sm:text-base md:text-lg lg:text-xl opacity-90 max-w-md mx-auto md:mx-0">
               Together, let's make serving the citizen easier.
             </p>
-            <Suspense fallback={<div className="text-white">Loading icon...</div>}>
+            <Suspense
+              fallback={<div className="text-white">Loading icon...</div>}
+            >
               <LuLayoutDashboard className="text-4xl mt-4" />
             </Suspense>
           </div>
@@ -65,7 +72,11 @@ function Login() {
               )}
 
               <div className="relative">
-                <span className={`absolute left-4 transition-all duration-300 pointer-events-none text-gray-500 ${email ? "top-1 text-xs" : "top-4 text-lg"}`}>
+                <span
+                  className={`absolute left-4 transition-all duration-300 pointer-events-none text-gray-500 ${
+                    email ? "top-1 text-xs" : "top-4 text-lg"
+                  }`}
+                >
                   Email
                 </span>
                 <input
@@ -76,11 +87,17 @@ function Login() {
                   name="email-fake"
                   className="w-full pl-12 pr-4 py-4 bg-gray-100 rounded-full text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
-                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+                {errors.email && (
+                  <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                )}
               </div>
 
               <div className="relative">
-                <span className={`absolute left-4 transition-all duration-300 pointer-events-none text-gray-500 ${password ? "top-1 text-xs" : "top-4 text-lg"}`}>
+                <span
+                  className={`absolute left-4 transition-all duration-300 pointer-events-none text-gray-500 ${
+                    password ? "top-1 text-xs" : "top-4 text-lg"
+                  }`}
+                >
                   Password
                 </span>
                 <input
@@ -91,7 +108,9 @@ function Login() {
                   name="password-fake"
                   className="w-full pl-12 pr-4 py-4 bg-gray-100 rounded-full text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
-                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+                {errors.password && (
+                  <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+                )}
               </div>
 
               <button
@@ -107,7 +126,10 @@ function Login() {
                 {loading ? "Signing In..." : "Submit"}
               </button>
 
-              <a href="#" className="block text-center text-blue-600 hover:underline text-sm sm:text-base">
+              <a
+                href="#"
+                className="block text-center text-blue-600 hover:underline text-sm sm:text-base"
+              >
                 Forgot password?
               </a>
             </form>

@@ -7,7 +7,6 @@ export const GovProvider = ({ children }) => {
   const [governmentEntities, setGovernmentEntities] = useState([]);
   const [loadingEntities, setLoadingEntities] = useState(true);
 
-  // دالة fetchEntities متاحة لكل اللي يستخدموا الكونتكست
   const fetchEntities = async () => {
     try {
       setLoadingEntities(true);

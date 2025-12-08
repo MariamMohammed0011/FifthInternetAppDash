@@ -3,21 +3,29 @@ import { createContext, useContext, useState } from "react";
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(null);
   const [role, setRole] = useState(null);
 
   const login = (tokenValue, roleValue) => {
-    setToken(tokenValue);
+   
+    document.cookie = `token=${tokenValue}; max-age=3600; path=/; Secure; SameSite=Lax`;
+
     setRole(roleValue);
   };
 
   const logout = () => {
-    setToken(null);
+    document.cookie = "token=; max-age=0; path=/;";
     setRole(null);
   };
 
+  const getToken = () => {
+    return document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("token="))
+      ?.split("=")[1];
+  };
+
   return (
-    <AuthContext.Provider value={{ token, role, login, logout }}>
+    <AuthContext.Provider value={{ role, login, logout, getToken }}>
       {children}
     </AuthContext.Provider>
   );
