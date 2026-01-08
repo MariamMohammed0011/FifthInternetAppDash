@@ -4,6 +4,17 @@ import { useAxios } from "../hooks/useAxios";
 export const useComplaintsService = () => {
   const axios = useAxios();
 
+const fetchAllComplaints = async () => {
+  try {
+    const res = await axios.get("/Complaint/AllComplaint");
+    console.log("ALL COMPLAINTS:", res.data);
+    return res.data; 
+  } catch (err) {
+    console.error("FETCH ALL COMPLAINTS ERROR:", err.response?.data);
+    throw err;
+  }
+};
+
   const fetchEmployeeComplaints = async () => {
     const res = await axios.get("/GovernmentEmployee/GovernmentEmployeeComplaint");
     console.log(res);
@@ -33,22 +44,19 @@ const requestEdit = async (complaintId) => {
 
 
 
+const updateComplaintStatus = async ({ complaintId, NewStatusId }) => {
+  const formData = new FormData();
+  formData.append("ComplaintId", complaintId);   // ✔ Capital
+  formData.append("NewStatusId", NewStatusId);   // ✔ Capital
 
-  const updateComplaintStatus = async ({ complaintId, statusId }) => {
-    const formData = new FormData();
-    formData.append("complaintId", complaintId);
-    formData.append("newStatusId", statusId);
+  const res = await axios.put(
+    "/GovernmentEmployee/UpdateComplaintStatus",
+    formData
+  );
 
-    const res = await axios.put(
-      "/GovernmentEmployee/UpdateComplaintStatus",
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-      }
-    );
+  return res.data;
+};
 
-    return res.data;
-  };
 
 const addNoteToComplaint = async ({ complaintId, Notes }) => {
   console.log(Notes);
@@ -65,12 +73,44 @@ const addNoteToComplaint = async ({ complaintId, Notes }) => {
   console.log("ADD NOTE RESPONSE:", res.data);
   return res.data;
 };
+const requestAdditionalInfo = async (complaintId, citizenId, message) => {
+  const formData = new FormData();
+  formData.append("Message", message); // ✅ إشعار للمواطن
 
+  const res = await axios.post(
+    `/GovernmentEmployee/RequestAdditionalInfo/${complaintId}/${citizenId}`,
+    formData,
+    { headers: { "Content-Type": "multipart/form-data" } }
+  );
+
+  return res.data;
+};
+const fetchComplaintStats = async () => {
+    try {
+      const res = await axios.get("/Complaint/statistics"); 
+      return res.data; 
+    } catch (err) {
+      console.error("FETCH STATS ERROR:", err.response?.data);
+      throw err;
+    }
+  };
+ const fetchUserStats = async () => {
+  try {
+    const res = await axios.get("/Auth/admin/users-statistics");
+    return res.data; 
+  } catch (err) {
+    throw err;
+  }
+};
 
   return {
     fetchEmployeeComplaints,
     requestEdit,
     updateComplaintStatus,
-    addNoteToComplaint
+    addNoteToComplaint,
+    requestAdditionalInfo,
+    fetchAllComplaints,
+    fetchComplaintStats,
+    fetchUserStats
   };
 };

@@ -29,10 +29,12 @@ function Login() {
       login(data.token, data.user.role);
 
       if (
-        data.user.role === "Admin" ||
-        data.user.role === "GovernmentEmployee"
+        data.user.role === "Admin" 
       ) {
         navigate("/");
+      }
+      if( data.user.role === "GovernmentEmployee"){
+        navigate("/dashEmp");
       }
     } catch (err) {
       console.log("Login failed:", err);
