@@ -14,9 +14,11 @@ import {
 import AddBusinessIcon from "@mui/icons-material/AddBusiness";
 
 import { useAxios } from "../../hooks/useAxios";
-import { addGovernmentEntity } from "../../services/GovernmentService";
+import { useGovernmentService } from "../../services/GovernmentService.js";
 
 export default function AddGovernment({ open, onClose, onAdded }) {
+  const { addGovernmentEntity, fetchGovernmentEntities } = useGovernmentService();
+
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

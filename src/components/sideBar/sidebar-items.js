@@ -40,7 +40,7 @@ export const sidebarAdmin  = [
   {
     id: "profile",
     items: [
-      { text: "Settings", icon: SettingsOutlined, path: "/settings" },
+      { text: "Manage User", icon: SettingsOutlined, path: "/manageUser" },
       { text: "Logout", icon: LogoutOutlined, path: "/profile" },
     ],
   },

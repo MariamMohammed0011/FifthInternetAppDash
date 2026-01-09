@@ -29,6 +29,8 @@ import AuditLogsPage from "./pages/Admin/statistics/AuditLogs.jsx";
 import DashEmpl from "./pages/dashboard/DashEmpl.jsx";
 import DailyComplaintsPage from "./pages/reports/DailyComplaintsPage.jsx";
 import WeeklyComplaintsPage from "./pages/reports/WeeklyComplaintsPage.jsx";
+import UsersManagement from "./pages/Admin/users/UsersManagement.jsx";
+import EditUserDialog from "./pages/Admin/users/EditUserDialog.jsx";
 
 const queryClient = new QueryClient();
 
@@ -58,6 +60,9 @@ const router = createBrowserRouter(
 
         <Route path="/reportsDaily" element={<DailyComplaintsPage />} />
         <Route path="/reportsWeekly" element={<WeeklyComplaintsPage />} />
+        <Route path="/manageUser" element={<UsersManagement />} />
+         <Route path="/editUser" element={<EditUserDialog />} />
+
 
         {/* Employee */}
         <Route path="dashEmp" element={<DashEmpl />} />

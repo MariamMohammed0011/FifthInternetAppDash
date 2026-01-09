@@ -11,12 +11,15 @@ import Header from "../../../components/Header.jsx";
 import { useNavigate } from "react-router-dom";
 
 import { useAxios } from "../../../hooks/useAxios";
-import { fetchGovernmentEntities, addEmployee } from "../../../services/GovernmentService";
+import { useGovernmentService } from "../../../services/GovernmentService.js";
+
 import { validateEmployee } from "./validation";
 import ReusableTextField from "./ReusableTextField";
 import ReusableAlert from "./ReusableAlert";
 
 export default function AddEmpl() {
+  const { fetchGovernmentEntities, addEmployee } = useGovernmentService();
+
   const navigate = useNavigate();
   const axios = useAxios(); 
 

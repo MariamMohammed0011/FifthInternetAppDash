@@ -84,6 +84,12 @@ export default function AssignedComplaints() {
 
   const [page, setPage] = useState(1);
   const itemsPerPage = 6;
+const [editImagesOpen, setEditImagesOpen] = useState(false);
+const [editPdfOpen, setEditPdfOpen] = useState(false);
+const [newImages, setNewImages] = useState([]);
+const [newPdf, setNewPdf] = useState(null);
+const [savingFiles, setSavingFiles] = useState(false);
+
 
   const {
     fetchEmployeeComplaints,
@@ -91,6 +97,8 @@ export default function AssignedComplaints() {
     updateComplaintStatus,
     addNoteToComplaint,
     requestAdditionalInfo,
+     updateComplaintImages, 
+    updateComplaintPdf,  
   } = useComplaintsService();
 
   useEffect(() => {
@@ -533,50 +541,62 @@ export default function AssignedComplaints() {
               </Stack>
             )}
 
-            {tabIndex === 1 && (
-              <Stack spacing={1} mt={2}>
-                {selectedComplaint.images?.length > 0 ? (
-                  selectedComplaint.images.map((img, idx) => (
-                    <img
-                      key={idx}
-                      src={img}
-                      style={{
-                        width: "100%",
-                        borderRadius: 8,
-                        cursor: "pointer",
-                      }}
-                      onClick={() => {
-                        setLightboxOpen(true);
-                        setLightboxIndex(idx);
-                      }}
-                    />
-                  ))
-                ) : (
-                  <Typography>لا توجد صور</Typography>
-                )}
-              </Stack>
-            )}
+           {tabIndex === 1 && (
+  <Stack spacing={2} mt={2}>
+    {selectedComplaint.images?.length > 0 ? (
+      selectedComplaint.images.map((img, idx) => (
+        <img
+          key={idx}
+          src={img}
+          style={{ width: "100%", borderRadius: 8, cursor: "pointer" }}
+          onClick={() => {
+            setLightboxOpen(true);
+            setLightboxIndex(idx);
+          }}
+        />
+      ))
+    ) : (
+      <Typography>لا توجد صور</Typography>
+    )}
 
-            {tabIndex === 2 && (
-              <Box sx={{ mt: 2 }}>
-                {selectedComplaint.pdfFile ? (
-                  <iframe
-                    src={
-                      selectedComplaint.pdfFile.startsWith("http")
-                        ? selectedComplaint.pdfFile
-                        : `https://localhost:44352/${selectedComplaint.pdfFile.replace(
-                            /\\/g,
-                            "/"
-                          )}`
-                    }
-                    width="100%"
-                    height={400}
-                  />
-                ) : (
-                  <Typography>لا يوجد ملف PDF</Typography>
-                )}
-              </Box>
-            )}
+   <Button
+  variant="contained"
+  color="warning"
+  onClick={() => setEditImagesOpen(true)}
+>
+  تعديل الصور
+</Button>
+
+  </Stack>
+)}
+
+
+         {tabIndex === 2 && (
+  <Stack spacing={2} mt={2}>
+    {selectedComplaint.pdfFile ? (
+      <iframe
+        src={
+          selectedComplaint.pdfFile.startsWith("http")
+            ? selectedComplaint.pdfFile
+            : `https://localhost:44352/${selectedComplaint.pdfFile.replace(/\\/g, "/")}`
+        }
+        width="100%"
+        height={350}
+      />
+    ) : (
+      <Typography>لا يوجد ملف PDF</Typography>
+    )}
+
+    <Button
+  variant="contained"
+  color="warning"
+  onClick={() => setEditPdfOpen(true)}
+>
+  تعديل ملف PDF
+</Button>
+
+  </Stack>
+)}
 
             {tabIndex === 3 && (
               <Box sx={{ mt: 2 }}>
@@ -785,6 +805,145 @@ export default function AssignedComplaints() {
           </Box>
         )}
       </Drawer>
+<Drawer
+  anchor="right"
+  open={editImagesOpen}
+  onClose={() => setEditImagesOpen(false)}
+>
+  <Box sx={{ width: 320, p: 3 }}>
+    <Typography fontWeight={700} mb={2}>
+      تعديل صور الشكوى
+    </Typography>
+
+    {selectedComplaint?.images?.length > 0 ? (
+      selectedComplaint.images.map((img, idx) => (
+        <Box key={idx} sx={{ mb: 2 }}>
+          <img
+            src={img}
+            style={{ width: "100%", borderRadius: 8 }}
+          />
+          <Button
+            color="error"
+            size="small"
+            fullWidth
+            sx={{ mt: 1 }}
+            onClick={() => {
+              // لاحقًا: API حذف صورة
+              toast.info("حذف الصورة (لاحقًا)");
+            }}
+          >
+            حذف الصورة
+          </Button>
+        </Box>
+      ))
+    ) : (
+      <Typography>لا توجد صور</Typography>
+    )}
+
+    <Button variant="outlined" component="label" fullWidth sx={{ mt: 2 }}>
+      رفع صور جديدة
+     <input
+  hidden
+  type="file"
+  multiple
+  accept="image/*"
+  onChange={(e) => setNewImages([...e.target.files])}
+/>
+
+    </Button>
+
+    <Button
+      variant="contained"
+      fullWidth
+      sx={{ mt: 2 }}
+      onClick={async () => {
+  if (newImages.length === 0)
+    return toast.warning("اختر صور جديدة أولاً");
+
+  try {
+    setSavingFiles(true);
+
+    await updateComplaintImages(selectedComplaint.id, newImages);
+
+    toast.success("تم تحديث الصور بنجاح");
+
+    setEditImagesOpen(false);
+    setNewImages([]);
+
+    await loadData();
+  } catch (err) {
+    console.error(err);
+    toast.error("فشل تحديث الصور");
+  } finally {
+    setSavingFiles(false);
+  }
+}}
+
+    >
+      حفظ التعديلات
+    </Button>
+  </Box>
+</Drawer>
+<Drawer
+  anchor="right"
+  open={editPdfOpen}
+  onClose={() => setEditPdfOpen(false)}
+>
+  <Box sx={{ width: 320, p: 3 }}>
+    <Typography fontWeight={700} mb={2}>
+      تعديل ملف PDF
+    </Typography>
+
+    {selectedComplaint?.pdfFile ? (
+      <Typography fontSize="0.9rem" mb={1}>
+        يوجد ملف مرفوع حاليًا
+      </Typography>
+    ) : (
+      <Typography>لا يوجد ملف حاليًا</Typography>
+    )}
+
+    <Button variant="outlined" component="label" fullWidth sx={{ mt: 2 }}>
+      رفع PDF جديد
+     <input
+  hidden
+  type="file"
+  accept="application/pdf"
+  onChange={(e) => setNewPdf(e.target.files[0])}
+/>
+
+    </Button>
+
+    <Button
+      variant="contained"
+      fullWidth
+      sx={{ mt: 2 }}
+      onClick={async () => {
+  if (!newPdf) return toast.warning("اختر ملف PDF أولاً");
+
+  try {
+    setSavingFiles(true);
+
+    await updateComplaintPdf(selectedComplaint.id, newPdf);
+
+    toast.success("تم تحديث ملف PDF بنجاح");
+
+    setEditPdfOpen(false);
+    setNewPdf(null);
+
+    await loadData();
+  } catch (err) {
+    console.error(err);
+    toast.error("فشل تحديث ملف PDF");
+  } finally {
+    setSavingFiles(false);
+  }
+}}
+
+    >
+      حفظ الملف
+    </Button>
+  </Box>
+</Drawer>
 
       {lightboxOpen && selectedComplaint && (
         <Lightbox
