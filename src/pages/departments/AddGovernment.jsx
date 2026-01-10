@@ -13,42 +13,41 @@ import {
 } from "@mui/material";
 import AddBusinessIcon from "@mui/icons-material/AddBusiness";
 
-import { useAxios } from "../../hooks/useAxios";
 import { useGovernmentService } from "../../services/GovernmentService.js";
 
 export default function AddGovernment({ open, onClose, onAdded }) {
-  const { addGovernmentEntity, fetchGovernmentEntities } = useGovernmentService();
+  const { addGovernmentEntity } = useGovernmentService();
 
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-const axios = useAxios();
-const handleSave = async () => {
-  if (!name.trim()) {
-    setError("الرجاء إدخال اسم الجهة");
-    return;
-  }
 
-  setError("");
-  setLoading(true);
+  const handleSave = async () => {
+    if (!name.trim()) {
+      setError("الرجاء إدخال اسم الجهة");
+      return;
+    }
 
-  try {
-    const formData = new FormData();
-    formData.append("AgencyName", name);
+    setError("");
+    setLoading(true);
 
-    await addGovernmentEntity(axios, formData);
+    try {
+      const formData = new FormData();
+      formData.append("AgencyName", name);
 
-    onAdded();
-    onClose();
-    setName("");
-  } catch (err) {
-    setError("حدث خطأ أثناء الإضافة...");
-    console.log(err.response?.data || err.message);
-  } finally {
-    setLoading(false);
-  }
-};
+     
+      await addGovernmentEntity(formData);
 
+      onAdded();     
+      onClose();   
+      setName("");   
+    } catch (err) {
+      setError("حدث خطأ أثناء الإضافة...");
+      console.log(err.response?.data || err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Dialog
@@ -64,7 +63,6 @@ const handleSave = async () => {
         },
       }}
     >
-     
       <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1 }}>
         <AddBusinessIcon sx={{ fontSize: 30, color: "primary.main" }} />
         <Typography variant="h6" fontWeight="bold">
@@ -75,7 +73,6 @@ const handleSave = async () => {
       <Divider />
 
       <DialogContent sx={{ py: 3 }}>
-
         <Box
           sx={{
             mb: 3,
@@ -86,12 +83,11 @@ const handleSave = async () => {
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            قم بإدخال اسم الجهة الحكومية المراد إضافتها.  
+            قم بإدخال اسم الجهة الحكومية المراد إضافتها.
             سيتم استخدامها في إدارة الشكاوى وتعيين الموظفين.
           </Typography>
         </Box>
 
-        
         <TextField
           label="اسم الجهة الحكومية"
           fullWidth
@@ -108,7 +104,12 @@ const handleSave = async () => {
       </DialogContent>
 
       <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onClose} color="error" variant="outlined" sx={{ px: 3 }}>
+        <Button
+          onClick={onClose}
+          color="error"
+          variant="outlined"
+          sx={{ px: 3 }}
+        >
           إلغاء
         </Button>
 

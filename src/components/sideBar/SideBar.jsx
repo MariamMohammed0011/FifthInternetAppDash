@@ -8,9 +8,24 @@ import SideBaraItem from "./SideBaraItem.jsx";
 
 export default function Sidebar({ open, toggle }) {
   const theme = useTheme();
- const { role } = useAuth();
+  const { role, user } = useAuth();
 
+  const ROLE_INFO = {
+    Admin: {
+      label: "Admin",
+      avatar: "/imagesForComplaints/admin-profile.png",
+      color: "info",
+    },
+    GovernmentEmployee: {
+      label: "Government Employee",
+      avatar: "/imagesForComplaints/employee-profile.png",
+      color: "success",
+    },
+  };
+
+  const roleInfo = ROLE_INFO[role] || ROLE_INFO.GovernmentEmployee;
   const activeSidebar = role === "Admin" ? sidebarAdmin : sidebarEmployee;
+
   return (
     <Drawer variant="permanent" open={open}>
       <DrawerHeader>
@@ -21,48 +36,53 @@ export default function Sidebar({ open, toggle }) {
 
       <Divider />
 
+      
       <Avatar
+        src={roleInfo.avatar}
         sx={{
           mx: "auto",
           width: open ? 80 : 40,
           height: open ? 80 : 40,
           my: 1,
           transition: "0.2s",
+          border: `2px solid ${theme.palette[roleInfo.color].main}`,
         }}
-        src="/avatar.jpg"
       />
 
-      <Typography align="center" sx={{ opacity: open ? 1 : 0, transition: "0.2s" }}>
-        Mohammed W.
-      </Typography>
-
+      
       <Typography
         align="center"
         sx={{
           opacity: open ? 1 : 0,
           transition: "0.2s",
-          color: theme.palette.info.main,
+          fontWeight: 600,
         }}
       >
-        Admin
+        {user?.name || "User"}
+      </Typography>
+
+      {/* 🔹 الدور */}
+      <Typography
+        align="center"
+        sx={{
+          opacity: open ? 1 : 0,
+          transition: "0.2s",
+          color: theme.palette[roleInfo.color].main,
+          fontSize: "0.85rem",
+        }}
+      >
+        {roleInfo.label}
       </Typography>
 
       <Divider />
 
       {activeSidebar.map((section) => (
-
-        <>
-         <List key={section.id}>
+        <List key={section.id}>
           {section.items.map((item) => (
             <SideBaraItem key={item.path} item={item} open={open} />
-            
           ))}
+          <Divider />
         </List>
-        <Divider/>
-        </>
-       
-        
-       
       ))}
     </Drawer>
   );

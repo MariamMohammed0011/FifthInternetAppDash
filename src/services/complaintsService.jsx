@@ -57,35 +57,6 @@ const updateComplaintStatus = async ({ complaintId, NewStatusId }) => {
   return res.data;
 };
 
-const updateComplaintImages = async (complaintId, images) => {
-  const formData = new FormData();
-
-  images.forEach((img) => {
-    formData.append("Images", img); // لازم نفس اسم Swagger
-  });
-
-  const res = await axios.put(
-    `/Complaint/update-files/${complaintId}`,
-    formData,
-    { headers: { "Content-Type": "multipart/form-data" } }
-  );
-
-  return res.data;
-};
-const updateComplaintPdf = async (complaintId, pdfFile) => {
-  const formData = new FormData();
-
-  formData.append("PdfFile", pdfFile); // نفس اسم Swagger
-
-  const res = await axios.put(
-    `/Complaint/update-files/${complaintId}`,
-    formData,
-    { headers: { "Content-Type": "multipart/form-data" } }
-  );
-
-  return res.data;
-};
-
 
 const addNoteToComplaint = async ({ complaintId, Notes }) => {
   console.log(Notes);
@@ -131,7 +102,10 @@ const fetchComplaintStats = async () => {
     throw err;
   }
 };
-
+const fetchComplaintHistory = async (complaintId) => {
+  const res = await axios.get(`/Complaint/${complaintId}/history`);
+  return res.data;
+};
   return {
     fetchEmployeeComplaints,
     requestEdit,
@@ -140,8 +114,7 @@ const fetchComplaintStats = async () => {
     requestAdditionalInfo,
     fetchAllComplaints,
     fetchComplaintStats,
-    updateComplaintImages, 
-    updateComplaintPdf,   
-    fetchUserStats
+    fetchUserStats,
+    fetchComplaintHistory
   };
 };
